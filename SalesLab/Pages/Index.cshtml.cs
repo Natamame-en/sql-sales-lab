@@ -1,19 +1,21 @@
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Npgsql;
 
 namespace SalesLab.Pages;
 
 public class IndexModel : PageModel
 {
-    private readonly ILogger<IndexModel> _logger;
+    private readonly IConfiguration _config;
+    public long OrderCount { get; private set; }
 
-    public IndexModel(ILogger<IndexModel> logger)
-    {
-        _logger = logger;
-    }
+    public IndexModel(IConfiguration config) => _config = config;
 
     public void OnGet()
     {
-
+        var cs = _config.GetConnectionString("Default");
+        using var conn = new NpgsqlConnection(cs);
+        conn.Open();
+        using var cmd = new NpgsqlCommand("SELECT COUNT(*) FROM orders", conn);
+        OrderCount = (long)(cmd.ExecuteScalar() ?? 0L);
     }
 }
