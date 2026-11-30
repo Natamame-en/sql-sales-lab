@@ -30,3 +30,14 @@ CREATE TABLE order_items (
   quantity     INT NOT NULL,
   unit_price   INT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS measurements (
+  measurement_id SERIAL PRIMARY KEY,
+  measured_at    TIMESTAMP NOT NULL DEFAULT now(),
+  page           TEXT NOT NULL,
+  label          TEXT,
+  sql_text       TEXT NOT NULL,
+  exec_time_ms   NUMERIC(10, 2),
+  plan           TEXT,
+  note           TEXT
+);
