@@ -1,0 +1,32 @@
+﻿@page
+@model SalesLab.Pages.Reports.MonthlyModel
+@{
+    ViewData["Title"] = "月次売上レポート";
+}
+
+<h1>月次売上レポート</h1>
+<p>実行時間: @Model.ElapsedMs ms</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>月</th>
+            <th>売上合計</th>
+            <th>注文件数</th>
+            <th>前月比（%）</th>
+            <th>累計売上</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var row in Model.Rows)
+        {
+            <tr>
+                <td>@row.Month.ToString("yyyy-MM")</td>
+                <td>@row.SalesTotal.ToString("#,##0")</td>
+                <td>@row.OrderCount.ToString("#,##0")</td>
+                <td>@(row.PrevRatio.HasValue? row.PrevRatio.Value.ToString("F1") : "—")</td>
+                <td>@row.CumulativeTotal.ToString("#,##0")</td>
+            </tr>
+        }
+    </tbody>
+</table>
