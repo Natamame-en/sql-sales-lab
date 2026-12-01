@@ -1,10 +1,12 @@
+using Dapper;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using SalesLab.Data;
 
+// Dapperの列名とプロパティ名のマッピングを、スネークケースとキャメルケースで一致させる
+DefaultTypeMap.MatchNamesWithUnderscores = true;
 
 var builder = WebApplication.CreateBuilder(args);
-
 // Add services to the container.
 builder.Services.AddRazorPages();
 
