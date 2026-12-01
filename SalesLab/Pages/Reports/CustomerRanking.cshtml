@@ -1,0 +1,59 @@
+﻿@page
+@model SalesLab.Pages.Reports.CustomerRankingModel
+@{
+    ViewData["Title"] = "顧客別売上ランキング";
+}
+
+<h1>顧客別売上ランキング</h1>
+
+<form method="get">
+    <label>
+        表示件数
+        <select asp-for="Limit">
+            <option value="10">10件</option>
+            <option value="50">50件</option>
+            <option value="100">100件</option>
+        </select>
+    </label>
+    <label>
+        地域
+        <select asp-for="Region">
+            <option value="">全地域</option>
+            <option>北海道</option>
+            <option>東北</option>
+            <option>関東</option>
+            <option>中部</option>
+            <option>近畿</option>
+            <option>中国</option>
+            <option>四国</option>
+            <option>九州</option>
+        </select>
+    </label>
+    <button type="submit">表示</button>
+</form>
+
+<p>実行時間: @Model.ElapsedMs ms</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>順位</th>
+            <th>顧客名</th>
+            <th>地域</th>
+            <th>注文件数</th>
+            <th>売上合計</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var row in Model.Rows)
+        {
+            <tr>
+                <td>@row.Rank</td>
+                <td>@row.Name</td>
+                <td>@row.Region</td>
+                <td>@row.OrderCount.ToString("#,##0")</td>
+                <td>@row.Total.ToString("#,##0")</td>
+            </tr>
+        }
+    </tbody>
+</table>
