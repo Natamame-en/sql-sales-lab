@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using SalesLab.Data;
@@ -21,6 +20,7 @@ namespace SalesLab.Pages.Reports
         {
             Results.Clear();
             Results.Add(await AsyncLoad());
+            Results.Add(await AsyncLoadWithInclude());
         }
 
         // 方式A（明示的読み込み）
@@ -54,6 +54,45 @@ namespace SalesLab.Pages.Reports
             return new MethodResult
             {
                 Name = "方式A（明示的読み込み）",
+                ElapsedMs = sw.ElapsedMilliseconds,
+                QueryCount = counter,
+                OrderCount = orders.Count,
+                ItemCount = orders.Sum(o => o.Items.Count)
+            };
+        }
+
+        // 方式B（一括読み込み）
+        private async Task<MethodResult> AsyncLoadWithInclude()
+        {
+            var counter = 0;
+            var options = new DbContextOptionsBuilder<SalesLabContext>()
+                .UseNpgsql(_config.GetConnectionString("Default"))
+                .LogTo(msg =>
+                {
+                    if (msg.Contains("Executed DbCommand")) counter++;
+                }, LogLevel.Information)
+                .Options;
+
+            await using var context = new SalesLabContext(options);
+
+            // 計測開始
+            var sw = Stopwatch.StartNew();
+            var orders = await context.Orders
+                .OrderByDescending(o => o.OrderDate)
+                .ThenByDescending(o => o.OrderId)
+                .Take(100)
+                .Include(o => o.Items)
+                .ToListAsync();
+
+            foreach (var order in orders)
+            {
+                await context.Entry(order).Collection(o => o.Items).LoadAsync();
+            }
+            sw.Stop();
+
+            return new MethodResult
+            {
+                Name = "方式B（一括読み込み）",
                 ElapsedMs = sw.ElapsedMilliseconds,
                 QueryCount = counter,
                 OrderCount = orders.Count,
