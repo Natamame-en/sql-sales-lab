@@ -21,6 +21,10 @@ namespace SalesLab.Pages.Reports
 
         public async Task OnGet()
         {
+            // ‰Šú•\¦‚Í‚È‚É‚à‚µ‚È‚¢
+        }
+        public async Task OnPostAsync()
+        {
             Results.Clear();
             Results.Add(await AsyncLoad());
             Results.Add(await AsyncLoadWithInclude());

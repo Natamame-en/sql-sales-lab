@@ -7,26 +7,42 @@
 <h1>N+1比較</h1>
 <p>直近100件の注文とその明細を、3つの方式で取得して比較します。</p>
 
-<table class="table">
-    <thead>
-        <tr>
-            <th>方式</th>
-            <th>実行時間 (ms)</th>
-            <th>発行クエリ数</th>
-            <th>注文件数</th>
-            <th>明細件数</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var r in Model.Results)
-        {
+<form method="post" id="measureForm">
+    <button type="submit" class="btn btn-primary" id="measureButton">取得する</button>
+    <span id="loadingText" class="ms-2" style="display:none;">取得中…</span>
+</form>
+
+<script>
+    document.getElementById('measureForm').addEventListener('submit', function () {
+        document.getElementById('loadingText').style.display = '';
+        document.getElementById('measureButton').disabled = true;
+    });
+</script>
+
+@if (Model.Results.Count > 0)
+{
+    <table class="table">
+        <thead>
             <tr>
-                <td>@r.Name</td>
-                <td>@r.ElapsedMs</td>
-                <td>@r.QueryCount</td>
-                <td>@r.OrderCount</td>
-                <td>@r.ItemCount</td>
+                <th>方式</th>
+                <th>実行時間 (ms)</th>
+                <th>発行クエリ数</th>
+                <th>注文件数</th>
+                <th>明細件数</th>
             </tr>
-        }
-    </tbody>
-</table>
+        </thead>
+        <tbody>
+            @foreach (var r in Model.Results)
+            {
+                <tr>
+                    <td>@r.Name</td>
+                    <td>@r.ElapsedMs</td>
+                    <td>@r.QueryCount</td>
+                    <td>@r.OrderCount</td>
+                    <td>@r.ItemCount</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
