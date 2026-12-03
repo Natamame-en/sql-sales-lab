@@ -1,0 +1,73 @@
+﻿@page
+@model SearchModel
+
+<h1>重い検索</h1>
+
+<form method="post" id="searchForm">
+    <div>
+        <label>地域</label>
+        <select asp-for="Region">
+            <option value="">（指定なし）</option>
+            @foreach (var r in SearchModel.AllRegions)
+            {
+                <option value="@r">@r</option>
+            }
+        </select>
+    </div>
+    <div>
+        <label>注文日</label>
+        <input asp-for="DateFrom" type="date" /> 〜
+        <input asp-for="DateTo" type="date" />
+    </div>
+    <div>
+        <label>ステータス</label>
+        @foreach (var s in SearchModel.AllStatuses)
+        {
+            <label>
+                <input type="checkbox" name="Statuses" value="@s"
+                       checked="@Model.Statuses.Contains(s)" /> @s
+            </label>
+        }
+    </div>
+    <div>
+        <label>金額下限</label>
+        <input asp-for="MinAmount" type="number" />
+    </div>
+    <button type="submit" id="searchButton">検索</button>
+    <span id="loading" style="display:none">取得中…</span>
+</form>
+
+<p>全 @Model.TotalCount 件（100件まで表示）／ 実行時間 @Model.ElapsedMs ms</p>
+
+<table class="table table-striped table-sm">
+    <thead>
+        <tr>
+            <th>注文ID</th>
+            <th>注文日</th>
+            <th>顧客名</th>
+            <th>地域</th>
+            <th>ステータス</th>
+            <th class="text-end">金額</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var r in Model.Results)
+        {
+            <tr>
+                <td>@r.OrderId</td>
+                <td>@r.OrderDate.ToString("yyyy/MM/dd")</td>
+                <td>@r.CustomerName</td>
+                <td>@r.Region</td>
+                <td>@r.Status</td>
+                <td class="text-end">@r.TotalAmount.ToString("N0")</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<script>
+    document.getElementById('searchForm').addEventListener('submit', function () {
+        document.getElementById('loading').style.display = 'inline';
+        document.getElementById('searchButton').disabled = true;
+    });
+</script>
